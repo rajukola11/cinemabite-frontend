@@ -1,0 +1,72 @@
+.chips {
+  position: sticky;
+  top: calc(65px + var(--safe-top));
+  z-index: 9;
+  background: rgb(11 11 15 / 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.chipsInner {
+  display: flex;
+  gap: var(--space-2);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chipsInner::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.chip:active {
+  background: var(--surface-3);
+}
+
+/* Room for the fixed cart bar. */
+.page {
+  padding-bottom: calc(110px + var(--safe-bottom));
+}
+
+.section {
+  /* Header + chips height, so "#category" links don't hide the title. */
+  scroll-margin-top: calc(130px + var(--safe-top));
+  margin-top: var(--space-5);
+}
+
+.section:first-of-type {
+  margin-top: var(--space-2);
+}
+
+.heading {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.closed {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}

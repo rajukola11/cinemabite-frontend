@@ -1,0 +1,168 @@
+.page {
+  gap: var(--space-5);
+  padding-bottom: calc(150px + var(--safe-bottom));
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.off .lineName,
+.off .linePrice {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.lineText {
+  flex: 1;
+  min-width: 0;
+}
+
+.lineText .muted {
+  font-size: var(--text-sm);
+}
+
+.lineName {
+  font-weight: 650;
+}
+
+.linePrice {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+}
+
+.soldOut {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--danger);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.remove {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.tips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.tip {
+  min-height: var(--tap);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-weight: 650;
+}
+
+.tipOn {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.notes {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  resize: none;
+}
+
+.notes::placeholder {
+  color: var(--text-faint);
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.totals dd {
+  margin: 0;
+}
+
+.grand {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.totals .grand {
+  color: var(--text);
+}
+
+.vat {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.payBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.payInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: calc(var(--content-max) - 2 * var(--space-4));
+  margin: 0 auto;
+}
+
+.payInner :global(.btn) {
+  min-height: 56px;
+  font-size: var(--text-lg);
+}
+
+.error {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
