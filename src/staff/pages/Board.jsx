@@ -4,6 +4,7 @@ import { useI18n } from '../../lib/i18n.jsx'
 import { staffApi } from '../api'
 import CancelDialog from '../components/CancelDialog.jsx'
 import OrderCard from '../components/OrderCard.jsx'
+import StaffHeader, { headerStyles } from '../components/StaffHeader.jsx'
 import { disableSound, enableSound, chime, soundReady } from '../sound'
 import { useStaffAuth } from '../StaffAuth.jsx'
 import { useBoard, useTick } from '../useBoard'
@@ -17,8 +18,8 @@ const COLUMNS = {
 }
 
 export default function Board() {
-  const { token, staff, logout, expire } = useStaffAuth()
-  const { t, lang, setLang } = useI18n()
+  const { token, staff, expire } = useStaffAuth()
+  const { t } = useI18n()
   const [busy, setBusy] = useState(() => new Set())
   const [toast, setToast] = useState(null)
   const [cancelling, setCancelling] = useState(null)
@@ -130,26 +131,18 @@ export default function Board() {
 
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <div className={styles.who}>
-          <strong>{staff.cinema.name}</strong>
-          <span className="muted">
-            {staff.name} · {t(`staff.role.${staff.role}`)}
-          </span>
-        </div>
+      <StaffHeader>
         <span className={`${styles.conn} ${connected ? styles.connOn : ''}`}>
           {connected ? t('staff.live') : t('staff.offline')}
         </span>
-        <button type="button" className={`${styles.hbtn} ${sound ? styles.hbtnOn : ''}`} onClick={toggleSound}>
+        <button
+          type="button"
+          className={`${headerStyles.hbtn} ${sound ? headerStyles.hbtnOn : ''}`}
+          onClick={toggleSound}
+        >
           {sound ? t('staff.sound.on') : t('staff.sound.off')}
         </button>
-        <button type="button" className={styles.hbtn} onClick={() => setLang(lang === 'de' ? 'en' : 'de')}>
-          {lang === 'de' ? 'EN' : 'DE'}
-        </button>
-        <button type="button" className={styles.hbtn} onClick={logout}>
-          {t('staff.logout')}
-        </button>
-      </header>
+      </StaffHeader>
 
       {attention.length > 0 ? (
         <section className={styles.attention} aria-label={t('staff.col.attention')}>

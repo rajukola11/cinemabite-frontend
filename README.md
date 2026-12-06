@@ -1,62 +1,109 @@
-# CinemaBite customer website
+# CinemaBite frontend
 
-React + Vite + React Router, plain CSS (CSS Modules + design tokens in `src/index.css`).
-Mobile-first, dark only (it's used inside a dark auditorium), German and English.
+Web app for seat-side food ordering in cinemas. It has three areas:
 
-## Run
+- **Guests** scan the QR code on their seat and order from their phone. No app or account needed.
+- **Kitchen and runners** handle orders on a live board, on a tablet or monitor.
+- **Managers** run the menu, showtimes, screens and QR codes, the team and settings.
+
+React 19 · Vite · React Router · plain CSS (CSS Modules + design tokens) · German and English
+
+The API lives in a separate repo, `cinemabite-backend`.
+
+## Run it locally
 
 ```bash
 npm install
-npm install react-router-dom
 npm run dev
 ```
 
-The backend must be running on http://localhost:8000. Vite forwards `/api` to it, so no CORS setup is needed.
+The backend must be running on http://localhost:8000. Vite forwards `/api` to it, so no CORS setup is needed in dev.
 
-Open a seat link from the backend seed output, e.g. http://localhost:5173/s/demo-s2-B12
+| Open | To see |
+|---|---|
+| http://localhost:5173/s/demo-s2-B12 | Guest ordering (seat B12, Screen 2) |
+| http://localhost:5173/staff | Staff sign-in: `kitchen@demo.cinemabite.de`, `runner@…` or `manager@…`, password `demo-password` |
 
-To test on your phone (same Wi-Fi): `npm run dev` prints a Network URL such as http://192.168.1.20:5173.
-Open `/s/demo-s2-B12` on it.
+The demo data comes from `python -m scripts.seed` in the backend. If the guest page says "no screening right now",
+run the seed again.
+
+**On your phone (same Wi-Fi):** `npm run dev` prints a Network URL such as `http://192.168.1.20:5173`. Open
+`/s/demo-s2-B12` on it.
+
+**Production build:** set `VITE_API_URL` (see `.env.example`), then `npm run build`. The output goes to `dist/`.
 
 ## Routes
 
-| Route | Screen |
-|---|---|
-| `/s/:qrToken` | QR target: finds the seat, then opens the menu (or explains why ordering is closed) |
-| `/menu` | Menu, category chips, size picker as a bottom sheet, cart bar |
-| `/checkout` | Cart, delivery info, tip, note, pay |
-| `/o/:orderId` | Order code + live status (server-sent events) |
-| `/o/:orderId/help` | Report a problem |
-| `/staff/login`, `/staff` | Staff sign-in and live order board (separate lazy-loaded chunk) |
+| Route | Who | Screen |
+|---|---|---|
+| `/s/:qrToken` | guest | QR target: finds the seat, then opens the menu or explains why ordering is closed |
+| `/menu` | guest | Menu, category chips, size picker (bottom sheet), cart bar |
+| `/checkout` | guest | Cart, delivery info, tip, note, pay |
+| `/o/:orderId` | guest | Order code and live status |
+| `/o/:orderId/help` | guest | Report a problem |
+| `/staff/login` | staff | Sign-in |
+| `/staff` | staff | Live order board; columns depend on the role |
+| `/staff/manage/menu` | manager | Categories, products, sizes, allergens, sold-out switches |
+| `/staff/manage/showtimes` | manager | Screenings per day, repeat for following days |
+| `/staff/manage/screens` | manager | Screens, seat map, delivery modes, new QR code per seat |
+| `/staff/manage/screens/:id/qr` | manager | Printable A4 QR sticker sheet (`?seat=<id>` prints one) |
+| `/staff/manage/team` | manager | Staff accounts, roles, deactivate, reset password |
+| `/staff/manage/settings` | manager | Kitchen open/closed, pause screens, ordering window |
+
+Everything under `/staff` is a separate, lazy-loaded chunk, so guests on mobile data never download it.
 
 ## Structure
 
 ```
 src/
-  api/          fetch wrapper (ApiError with backend error codes) + endpoint functions
-  state/        SessionContext (seat + screening), CartContext (persisted, per seat + screening)
-  hooks/        useMenu (cached), useOrder (fetch + EventSource + refetch on tab focus)
-  lib/          i18n (de/en), money/time formatting, storage, uuid, order token
-  components/   SeatHeader, ProductCard, OptionSheet, Stepper, CartBar, StateScreen
-  pages/        Landing, Menu, Checkout, OrderStatus, Help, NoSession
-  staff/        staff board: auth, fetch-based SSE, columns per role, order cards, sound
+  api/            fetch wrapper (ApiError with backend error codes) + guest endpoints
+  state/          SessionContext (seat + screening), CartContext (persisted per seat + screening)
+  hooks/          useMenu (cached), useOrder (fetch + EventSource + refetch on tab focus)
+  lib/            i18n (de/en, registerStrings), money/time formatting, storage, uuid, order token
+  components/     guest UI: SeatHeader, ProductCard, OptionSheet, Stepper, CartBar, StateScreen
+  pages/          guest pages: Landing, Menu, Checkout, OrderStatus, Help, NoSession
+  staff/
+    StaffApp.jsx      routes for /staff/*
+    StaffAuth.jsx     staff login state
+    api.js            staff endpoints + fetch-based SSE reader
+    useBoard.js       live board: snapshot, updates, reconnect, new-order/issue alerts
+    sound.js          new-order chime (WebAudio)
+    strings.js        staff texts
+    components/       StaffHeader (+ manager tabs), OrderCard, CancelDialog
+    pages/            Board, Login
+    manage/           manager area: pages, ProductEditor, shared ui.jsx, useManageApi, strings
 ```
-
-## Staff board
-
-Open http://localhost:5173/staff and sign in with a seeded account (`kitchen@demo.cinemabite.de`,
-`runner@…`, `manager@…`, password `demo-password`).
-
-- Columns depend on the role: kitchen sees New / Preparing / Ready, runner sees Ready / On the way / Done,
-  manager sees all five.
-- Cards turn amber, then red, when an order waits too long in one step (limits in `OrderCard.jsx`).
-- Tap **Sound off** once per session to turn on the new-order chime (browsers block sound until you tap).
-- If two tablets tap the same order, the second gets a "changed by someone else" message and both boards resync.
 
 ## Behaviour worth knowing
 
-- **Prices shown in the cart are display-only.** The backend recalculates everything.
-- **Double taps on Pay can't create two orders.** The same cart + tip + note reuses one `Idempotency-Key`.
-- **Cart and session survive a reload or a locked phone** (localStorage). Scanning another seat starts a new cart.
-- **The order page works after the tab is closed.** The order token is stored; `/o/<id>?token=…` also works on another device.
-- **"Simulate payment (dev)"** shows only in `npm run dev`. It goes away when Stripe is added.
+**Guests**
+- **Display only:** prices shown in the cart are only for display. The backend recalculates everything.
+- **Pay:** a double tap can't create two orders. The same cart + tip + note reuses one `Idempotency-Key`.
+- **Saved state:** the cart and session survive a reload or a locked phone. Scanning another seat starts a new cart.
+- **Order page:** it keeps working after the tab is closed, and `/o/<id>?token=…` opens it on another device.
+- **Dark theme:** used on purpose, because the phone is used in a dark auditorium.
+
+**Staff board**
+- **Urgency:** cards turn amber, then red, when an order waits too long in one step. The limits are in `OrderCard.jsx`.
+- **Problems:** customer problem reports on finished orders appear in a red strip at the top for every role, with a
+  chime.
+- **Sound:** tap **Sound off** once per page load to enable the chime, because browsers block sound until you tap.
+- **Double taps:** if two tablets tap the same order, the second gets "changed by someone else" and both boards resync.
+
+**Manager**
+- **Prices:** type them like `4,50` or `4.50`; they're stored as cents, VAT included.
+- **Showtimes:** entered in the cinema's local time. "Repeat" keeps the same clock time, even across a DST change.
+- **QR sheet:** print at **100 % scale**; "fit to page" changes the sticker size. Twelve stickers per A4 page,
+  with dashed cutting lines.
+- **New QR code:** a seat's old sticker stops working immediately; print and stick the new one.
+
+## Adding text
+
+All visible text goes through `t('key')`. Guest texts are in `src/lib/i18n.jsx`, staff texts in
+`src/staff/strings.js`, and manager texts in `src/staff/manage/strings.js`. Add every key in both `de` and `en`.
+
+## Known limits
+
+- **Payment:** "Simulate payment (dev)" stands in for Stripe and only appears in `npm run dev`.
+- **Product images:** a link only, no upload.
+- **Sold-out switches:** only managers can use them; kitchen access is planned.

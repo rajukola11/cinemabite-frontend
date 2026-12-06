@@ -4,30 +4,8 @@
   height: 100dvh;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
 
-.who {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  white-space: nowrap;
-  overflow: hidden;
-}
 
-.who .muted {
-  font-size: var(--text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .conn {
   display: inline-flex;
@@ -50,22 +28,7 @@
   color: var(--success);
 }
 
-.hbtn {
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  font-weight: 650;
-  white-space: nowrap;
-}
 
-.hbtnOn {
-  border-color: var(--accent);
-  color: var(--accent);
-}
 
 /* Finished orders with an open problem report: shown above the columns for every role. */
 .attention {

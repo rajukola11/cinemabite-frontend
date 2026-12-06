@@ -1,0 +1,122 @@
+/* Stickers are printed, so this page is black on white (on screen too, to preview the print). */
+
+.wrap {
+  min-height: 100dvh;
+  background: #e9e9ee;
+  color: #111;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.toolbar :global(.muted) {
+  flex: 1;
+}
+
+/* A4 = 210 × 297 mm. 3 × 4 stickers of 60 × 68 mm. */
+.sheet {
+  width: 210mm;
+  margin: var(--space-5) auto;
+  padding: 10mm 15mm;
+  display: grid;
+  grid-template-columns: repeat(3, 60mm);
+  grid-auto-rows: 68mm;
+  gap: 0;
+  background: #fff;
+  box-shadow: 0 4px 30px rgb(0 0 0 / 0.15);
+}
+
+.sticker {
+  margin: 0;
+  padding: 4mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5mm;
+  border: 0.2mm dashed #bbb; /* cutting guide */
+  text-align: center;
+  break-inside: avoid;
+}
+
+.qr {
+  width: 38mm;
+  height: 38mm;
+}
+
+.qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sticker figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5mm;
+  font-family: var(--font);
+  line-height: 1.2;
+}
+
+.cinema {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #555;
+}
+
+.where {
+  font-size: 10pt;
+}
+
+.where strong {
+  font-size: 13pt;
+}
+
+.cta {
+  font-size: 7.5pt;
+  font-weight: 700;
+}
+
+.ctaEn {
+  font-size: 7pt;
+  color: #555;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  :global(html),
+  :global(body) {
+    background: #fff !important;
+  }
+
+  .wrap {
+    background: #fff;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+}
