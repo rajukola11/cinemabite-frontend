@@ -27,6 +27,7 @@ Open `/s/demo-s2-B12` on it.
 | `/checkout` | Cart, delivery info, tip, note, pay |
 | `/o/:orderId` | Order code + live status (server-sent events) |
 | `/o/:orderId/help` | Report a problem |
+| `/staff/login`, `/staff` | Staff sign-in and live order board (separate lazy-loaded chunk) |
 
 ## Structure
 
@@ -38,7 +39,19 @@ src/
   lib/          i18n (de/en), money/time formatting, storage, uuid, order token
   components/   SeatHeader, ProductCard, OptionSheet, Stepper, CartBar, StateScreen
   pages/        Landing, Menu, Checkout, OrderStatus, Help, NoSession
+  staff/        staff board: auth, fetch-based SSE, columns per role, order cards, sound
 ```
+
+## Staff board
+
+Open http://localhost:5173/staff and sign in with a seeded account (`kitchen@demo.cinemabite.de`,
+`runner@…`, `manager@…`, password `demo-password`).
+
+- Columns depend on the role: kitchen sees New / Preparing / Ready, runner sees Ready / On the way / Done,
+  manager sees all five.
+- Cards turn amber, then red, when an order waits too long in one step (limits in `OrderCard.jsx`).
+- Tap **Sound off** once per session to turn on the new-order chime (browsers block sound until you tap).
+- If two tablets tap the same order, the second gets a "changed by someone else" message and both boards resync.
 
 ## Behaviour worth knowing
 

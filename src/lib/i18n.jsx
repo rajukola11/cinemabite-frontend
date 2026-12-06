@@ -203,6 +203,11 @@ const ALLERGENS = {
   },
 }
 
+/** Lazy-loaded areas (the staff board) add their strings here when they load. */
+export function registerStrings(extra) {
+  for (const lang of Object.keys(extra)) Object.assign(STRINGS[lang], extra[lang])
+}
+
 const I18nContext = createContext(null)
 
 function initialLang() {
