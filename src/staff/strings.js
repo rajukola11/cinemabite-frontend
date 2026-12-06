@@ -20,6 +20,7 @@ registerStrings({
     'staff.col.delivering': 'Unterwegs',
     'staff.col.done': 'Erledigt',
     'staff.col.empty': 'Nichts zu tun',
+    'staff.col.attention': 'Problem gemeldet – bitte kümmern',
 
     'staff.action.preparing': 'Zubereitung starten',
     'staff.action.ready': 'Fertig melden',
@@ -55,6 +56,7 @@ registerStrings({
     'staff.err.not_allowed': 'Deine Rolle darf das nicht.',
     'staff.err.generic': 'Hat nicht geklappt. Bitte nochmal versuchen.',
     'staff.new_order': 'Neue Bestellung {code}',
+    'staff.new_issue': 'Problem gemeldet: {code}, Platz {seat}',
   },
   en: {
     'staff.login.title': 'Staff sign-in',
@@ -75,6 +77,7 @@ registerStrings({
     'staff.col.delivering': 'On the way',
     'staff.col.done': 'Done',
     'staff.col.empty': 'Nothing here',
+    'staff.col.attention': 'Problem reported – please check',
 
     'staff.action.preparing': 'Start preparing',
     'staff.action.ready': 'Mark ready',
@@ -110,5 +113,6 @@ registerStrings({
     'staff.err.not_allowed': 'Your role can’t do that.',
     'staff.err.generic': 'That didn’t work. Please try again.',
     'staff.new_order': 'New order {code}',
+    'staff.new_issue': 'Problem reported: {code}, seat {seat}',
   },
 })

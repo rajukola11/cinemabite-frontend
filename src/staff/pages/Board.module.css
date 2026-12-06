@@ -67,6 +67,30 @@
   color: var(--accent);
 }
 
+/* Finished orders with an open problem report: shown above the columns for every role. */
+.attention {
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.attentionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--danger);
+}
+
+.attentionCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
 /* Columns fill the width on a tablet or monitor; scroll sideways on a phone. */
 .board {
   flex: 1;

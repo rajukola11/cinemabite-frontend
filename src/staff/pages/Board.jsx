@@ -37,14 +37,24 @@ export default function Board() {
     [showToast, t],
   )
 
-  const { orders, connected, clockOffset, upsert } = useBoard(token, { onUnauthorized: expire, onNewOrder })
+  const onNewIssue = useCallback(
+    (order) => {
+      chime()
+      showToast(t('staff.new_issue', { code: order.code, seat: order.seat_label }), 'warn')
+    },
+    [showToast, t],
+  )
+
+  const { orders, connected, clockOffset, upsert } = useBoard(token, { onUnauthorized: expire, onNewOrder, onNewIssue })
   useTick(15_000)
   const now = Date.now() + clockOffset
 
   const columns = useMemo(() => {
     const byStatus = {}
     for (const o of orders.values()) {
-      const key = o.status === 'delivered' || o.status === 'cancelled' ? 'done' : o.status
+      const finished = o.status === 'delivered' || o.status === 'cancelled'
+      // A finished order with an open problem report goes to the top strip, for every role.
+      const key = finished ? (o.open_issues.length ? 'attention' : 'done') : o.status
       ;(byStatus[key] ??= []).push(o)
     }
     // Oldest first in work columns; newest first in "done".
@@ -103,6 +113,20 @@ export default function Board() {
   }
 
   const visible = COLUMNS[staff.role] ?? COLUMNS.manager
+  const attention = columns.attention ?? []
+
+  const card = (o) => (
+    <OrderCard
+      key={o.id}
+      order={o}
+      now={now}
+      busy={busy.has(o.id)}
+      timeZone={staff.cinema.timezone}
+      onAction={(order, status) => act(order, status)}
+      onCancel={setCancelling}
+      onResolveIssue={(issueId) => resolveIssue(o, issueId)}
+    />
+  )
 
   return (
     <div className={styles.shell}>
@@ -127,6 +151,16 @@ export default function Board() {
         </button>
       </header>
 
+      {attention.length > 0 ? (
+        <section className={styles.attention} aria-label={t('staff.col.attention')}>
+          <h2 className={styles.attentionTitle}>
+            {t('staff.col.attention')}
+            <span className={styles.count}>{attention.length}</span>
+          </h2>
+          <div className={styles.attentionCards}>{attention.map(card)}</div>
+        </section>
+      ) : null}
+
       <main className={styles.board} style={{ '--cols': visible.length }}>
         {visible.map((key) => {
           const list = columns[key] ?? []
@@ -138,18 +172,7 @@ export default function Board() {
               </h2>
               <div className={styles.cards}>
                 {list.length === 0 ? <p className={styles.empty}>{t('staff.col.empty')}</p> : null}
-                {list.map((o) => (
-                  <OrderCard
-                    key={o.id}
-                    order={o}
-                    now={now}
-                    busy={busy.has(o.id)}
-                    timeZone={staff.cinema.timezone}
-                    onAction={(order, status) => act(order, status)}
-                    onCancel={setCancelling}
-                    onResolveIssue={(issueId) => resolveIssue(o, issueId)}
-                  />
-                ))}
+                {list.map(card)}
               </div>
             </section>
           )

@@ -20,12 +20,28 @@ export default function OrderCard({ order, now, busy, onAction, onCancel, onReso
   const primary = order.allowed_next.find((s) => s !== 'cancelled')
   const canCancel = order.allowed_next.includes('cancelled')
 
+  const issues = order.open_issues.map((issue) => (
+    <div key={issue.id} className={styles.issue}>
+      <div>
+        <strong>{t('staff.issue')}</strong> · {t(`help.kind.${issue.kind}`)}
+        {issue.description ? <p className={styles.issueText}>{issue.description}</p> : null}
+      </div>
+      <button type="button" className={styles.issueBtn} onClick={() => onResolveIssue(issue.id)}>
+        {t('staff.issue.resolve')}
+      </button>
+    </div>
+  ))
+
   const actionLabel = (s) =>
     s === 'delivered' && order.delivery_mode === 'pickup' ? t('staff.action.delivered.pickup') : t(`staff.action.${s}`)
 
   if (done) {
+    const needsAttention = order.open_issues.length > 0
     return (
-      <article className={`${styles.card} ${styles.compact}`}>
+      <article
+        className={`${styles.card} ${needsAttention ? styles.late : styles.compact}`}
+        data-testid={`order-${order.code}`}
+      >
         <div className={styles.top}>
           <span className={styles.code}>{order.code}</span>
           <span className={`${styles.badge} ${order.status === 'cancelled' ? styles.badgeBad : styles.badgeGood}`}>
@@ -36,6 +52,20 @@ export default function OrderCard({ order, now, busy, onAction, onCancel, onReso
           {order.auditorium_name} · {order.seat_label} · {formatTime(order.status_changed_at, lang, timeZone)}
         </p>
         {order.cancel_reason ? <p className={styles.reason}>{order.cancel_reason}</p> : null}
+        {needsAttention ? (
+          <ul className={styles.items}>
+            {order.items.map((i, idx) => (
+              <li key={idx}>
+                <span className={styles.qty}>{i.quantity}×</span>
+                <span>
+                  {i.product_name}
+                  {i.variant_name ? <strong className={styles.variant}> {i.variant_name}</strong> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {issues}
       </article>
     )
   }
@@ -69,17 +99,7 @@ export default function OrderCard({ order, now, busy, onAction, onCancel, onReso
 
       {order.notes ? <p className={styles.note}>“{order.notes}”</p> : null}
 
-      {order.open_issues.map((issue) => (
-        <div key={issue.id} className={styles.issue}>
-          <div>
-            <strong>{t('staff.issue')}</strong> · {t(`help.kind.${issue.kind}`)}
-            {issue.description ? <p className={styles.issueText}>{issue.description}</p> : null}
-          </div>
-          <button type="button" className={styles.issueBtn} onClick={() => onResolveIssue(issue.id)}>
-            {t('staff.issue.resolve')}
-          </button>
-        </div>
-      ))}
+      {issues}
 
       {primary || canCancel ? (
         <div className={styles.actions}>

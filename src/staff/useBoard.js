@@ -6,13 +6,13 @@ import { streamEvents } from './api'
  * order per change, so there's no gap between "load list" and "listen". Reconnects with
  * backoff; every reconnect gets a fresh snapshot.
  */
-export function useBoard(token, { onUnauthorized, onNewOrder }) {
+export function useBoard(token, { onUnauthorized, onNewOrder, onNewIssue }) {
   const [orders, setOrders] = useState(() => new Map())
   const [connected, setConnected] = useState(false)
   const [clockOffset, setClockOffset] = useState(0) // server time - local time, ms
-  const callbacks = useRef({ onUnauthorized, onNewOrder })
+  const callbacks = useRef({ onUnauthorized, onNewOrder, onNewIssue })
   useEffect(() => {
-    callbacks.current = { onUnauthorized, onNewOrder }
+    callbacks.current = { onUnauthorized, onNewOrder, onNewIssue }
   })
 
   useEffect(() => {
@@ -21,10 +21,15 @@ export function useBoard(token, { onUnauthorized, onNewOrder }) {
     let attempt = 0
     // Order ids this board has seen, to tell "new paid order" apart from an update.
     const known = new Set()
+    // Issue ids this board has seen, to alert once per new problem report.
+    const knownIssues = new Set()
 
     const onEvent = (name, data) => {
       if (name === 'snapshot') {
-        data.orders.forEach((o) => known.add(o.id))
+        data.orders.forEach((o) => {
+          known.add(o.id)
+          o.open_issues.forEach((i) => knownIssues.add(i.id))
+        })
         setOrders(new Map(data.orders.map((o) => [o.id, o])))
         setClockOffset(new Date(data.server_time).getTime() - Date.now())
         setConnected(true)
@@ -34,6 +39,9 @@ export function useBoard(token, { onUnauthorized, onNewOrder }) {
           known.add(data.id)
           if (data.status === 'paid') callbacks.current.onNewOrder?.(data)
         }
+        const fresh = data.open_issues.filter((i) => !knownIssues.has(i.id))
+        fresh.forEach((i) => knownIssues.add(i.id))
+        if (fresh.length) callbacks.current.onNewIssue?.(data)
         setOrders((prev) => new Map(prev).set(data.id, data))
       }
     }
