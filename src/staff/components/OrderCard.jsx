@@ -52,6 +52,11 @@ export default function OrderCard({ order, now, busy, onAction, onCancel, onReso
           {order.auditorium_name} · {order.seat_label} · {formatTime(order.status_changed_at, lang, timeZone)}
         </p>
         {order.cancel_reason ? <p className={styles.reason}>{order.cancel_reason}</p> : null}
+        {order.refund_status ? (
+          <p className={order.refund_status === 'failed' ? styles.refundFailed : styles.reason}>
+            {t(`staff.refund.${['pending', 'succeeded', 'failed'].includes(order.refund_status) ? order.refund_status : 'pending'}`)}
+          </p>
+        ) : null}
         {needsAttention ? (
           <ul className={styles.items}>
             {order.items.map((i, idx) => (

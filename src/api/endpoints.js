@@ -16,6 +16,8 @@ export const api = {
       headers: { ...bearer(sessionToken), 'Idempotency-Key': idempotencyKey },
     }),
   getOrder: (orderId, token, signal) => request(`/orders/${orderId}`, { headers: orderAuth(token), signal }),
+  // Stripe client secret + publishable key for the pay page. Idempotent.
+  getPayment: (orderId, token) => request(`/orders/${orderId}/payment`, { method: 'POST', headers: orderAuth(token) }),
   orderEventsUrl: (orderId, token) => apiUrl(`/orders/${orderId}/events?token=${encodeURIComponent(token)}`),
   reportIssue: (orderId, token, body) =>
     request(`/orders/${orderId}/issues`, { method: 'POST', body, headers: orderAuth(token) }),

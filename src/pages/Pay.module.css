@@ -1,0 +1,44 @@
+.page {
+  gap: var(--space-5);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.total strong {
+  font-size: var(--text-2xl);
+  color: var(--text);
+}
+
+.pay {
+  min-height: 56px;
+  font-size: var(--text-lg);
+}
+
+.error {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.secure {
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}

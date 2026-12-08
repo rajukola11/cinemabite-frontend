@@ -45,7 +45,7 @@ registerStrings({
     'staff.cancel.duplicate': 'Doppelte Bestellung',
     'staff.cancel.confirm': 'Stornieren',
     'staff.cancel.keep': 'Behalten',
-    'staff.cancel.refund_note': 'Rückerstattung wird mit Stripe automatisch.',
+    'staff.cancel.refund_note': 'Bezahlte Bestellungen werden automatisch erstattet.',
 
     'staff.sound.on': 'Ton an',
     'staff.sound.off': 'Ton aus',
@@ -56,6 +56,10 @@ registerStrings({
     'staff.err.not_allowed': 'Deine Rolle darf das nicht.',
     'staff.err.generic': 'Hat nicht geklappt. Bitte nochmal versuchen.',
     'staff.new_order': 'Neue Bestellung {code}',
+    'staff.refund.pending': 'Erstattung läuft',
+    'staff.refund.succeeded': 'Erstattet',
+    'staff.refund.failed': 'Erstattung fehlgeschlagen – bitte im Stripe-Dashboard erstatten',
+    'staff.err.refund_failed': 'Storniert, aber die Erstattung für {code} ist fehlgeschlagen. Bitte im Stripe-Dashboard erstatten.',
     'staff.new_issue': 'Problem gemeldet: {code}, Platz {seat}',
   },
   en: {
@@ -102,7 +106,7 @@ registerStrings({
     'staff.cancel.duplicate': 'Duplicate order',
     'staff.cancel.confirm': 'Cancel order',
     'staff.cancel.keep': 'Keep',
-    'staff.cancel.refund_note': 'Refunds will be automatic once Stripe is connected.',
+    'staff.cancel.refund_note': 'Paid orders are refunded automatically.',
 
     'staff.sound.on': 'Sound on',
     'staff.sound.off': 'Sound off',
@@ -113,6 +117,10 @@ registerStrings({
     'staff.err.not_allowed': 'Your role can’t do that.',
     'staff.err.generic': 'That didn’t work. Please try again.',
     'staff.new_order': 'New order {code}',
+    'staff.refund.pending': 'Refund pending',
+    'staff.refund.succeeded': 'Refunded',
+    'staff.refund.failed': 'Refund failed – refund it in the Stripe dashboard',
+    'staff.err.refund_failed': 'Cancelled, but the refund for {code} failed. Refund it in the Stripe dashboard.',
     'staff.new_issue': 'Problem reported: {code}, seat {seat}',
   },
 })

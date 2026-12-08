@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api/endpoints'
 import StateScreen from '../components/StateScreen.jsx'
 import { useOrder } from '../hooks/useOrder'
@@ -22,6 +22,9 @@ function statusLabel(t, status, mode) {
 
 export default function OrderStatus() {
   const { orderId } = useParams()
+  // ?paid=1 after the pay page or a bank redirect: the webhook confirms within seconds.
+  const [params] = useSearchParams()
+  const justPaid = params.get('paid') === '1' || params.get('redirect_status') === 'succeeded'
   const token = useOrderToken(orderId)
   const { order, error, live, done, refetch } = useOrder(orderId, token)
   const { token: sessionToken } = useSession()
@@ -86,9 +89,23 @@ export default function OrderStatus() {
       </section>
 
       {failed ? (
-        <p className={styles.failed}>
-          {t(order.status === 'cancelled' ? 'status.cancelled_body' : 'status.payment_failed_body')}
-        </p>
+        <div className="stack">
+          <p className={styles.failed}>
+            {t(order.status === 'cancelled' ? 'status.cancelled_body' : 'status.payment_failed_body')}
+          </p>
+          {order.refund_status ? (
+            <p className={order.refund_status === 'failed' ? styles.failed : styles.refund}>
+              {t(`status.refund.${order.refund_status === 'failed' ? 'failed' : order.refund_status === 'succeeded' ? 'succeeded' : 'pending'}`, {
+                price: money(order.total_cents),
+              })}
+            </p>
+          ) : null}
+          {order.status === 'payment_failed' && order.payment_provider === 'stripe' ? (
+            <Link to={`/o/${order.id}/pay`} className="btn btn-primary btn-block">
+              {t('status.try_again')}
+            </Link>
+          ) : null}
+        </div>
       ) : (
         <ol className={styles.timeline}>
           {steps.map((s, i) => {
@@ -106,7 +123,22 @@ export default function OrderStatus() {
         </ol>
       )}
 
-      {order.status === 'pending_payment' && import.meta.env.DEV ? (
+      {order.status === 'pending_payment' && order.payment_provider === 'stripe' ? (
+        justPaid ? (
+          <p className={styles.confirming} role="status">
+            {t('status.confirming')}
+          </p>
+        ) : (
+          <div className="stack">
+            <p className="muted">{t('status.unpaid')}</p>
+            <Link to={`/o/${order.id}/pay`} className="btn btn-primary btn-block">
+              {t('status.pay_now')}
+            </Link>
+          </div>
+        )
+      ) : null}
+
+      {order.status === 'pending_payment' && order.payment_provider !== 'stripe' && import.meta.env.DEV ? (
         <button type="button" className="btn btn-ghost btn-block" onClick={simulatePayment} disabled={simulating}>
           {t('status.dev_pay')}
         </button>

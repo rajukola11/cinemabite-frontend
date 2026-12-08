@@ -204,3 +204,9 @@
     opacity: 0;
   }
 }
+
+.refundFailed {
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--danger);
+}

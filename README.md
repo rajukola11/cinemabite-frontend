@@ -6,7 +6,7 @@ Web app for seat-side food ordering in cinemas. It has three areas:
 - **Kitchen and runners** handle orders on a live board, on a tablet or monitor.
 - **Managers** run the menu, showtimes, screens and QR codes, the team and settings.
 
-React 19 · Vite · React Router · plain CSS (CSS Modules + design tokens) · German and English
+React 19 · Vite · React Router · Stripe Elements · plain CSS (CSS Modules + design tokens) · German and English
 
 The API lives in a separate repo, `cinemabite-backend`.
 
@@ -39,6 +39,7 @@ run the seed again.
 | `/s/:qrToken` | guest | QR target: finds the seat, then opens the menu or explains why ordering is closed |
 | `/menu` | guest | Menu, category chips, size picker (bottom sheet), cart bar |
 | `/checkout` | guest | Cart, delivery info, tip, note, pay |
+| `/o/:orderId/pay` | guest | Stripe payment (cards, Google Pay, Apple Pay); lazy loaded |
 | `/o/:orderId` | guest | Order code and live status |
 | `/o/:orderId/help` | guest | Report a problem |
 | `/staff/login` | staff | Sign-in |
@@ -82,6 +83,10 @@ src/
 - **Saved state:** the cart and session survive a reload or a locked phone. Scanning another seat starts a new cart.
 - **Order page:** it keeps working after the tab is closed, and `/o/<id>?token=…` opens it on another device.
 - **Dark theme:** used on purpose, because the phone is used in a dark auditorium.
+- **Payment:** with `PAYMENT_PROVIDER=stripe` in the backend, checkout goes to `/o/:id/pay`. Stripe.js is downloaded
+  only on that page. After paying, the status page shows "Confirming your payment…" until Stripe's webhook arrives
+  (usually a second or two). A declined card can be retried on the same order.
+- **Refunds:** a refund for a cancelled paid order shows on the guest's status page and on the staff card.
 
 **Staff board**
 - **Urgency:** cards turn amber, then red, when an order waits too long in one step. The limits are in `OrderCard.jsx`.
@@ -104,6 +109,7 @@ All visible text goes through `t('key')`. Guest texts are in `src/lib/i18n.jsx`,
 
 ## Known limits
 
-- **Payment:** "Simulate payment (dev)" stands in for Stripe and only appears in `npm run dev`.
+- **Payment testing:** with the backend's dev provider, "Simulate payment (dev)" appears in `npm run dev` instead of
+  Stripe. Setting up Stripe test mode is described in the backend README.
 - **Product images:** a link only, no upload.
 - **Sold-out switches:** only managers can use them; kitchen access is planned.

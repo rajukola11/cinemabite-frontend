@@ -90,7 +90,9 @@ export default function Checkout() {
       rememberOrder(res.order.id, res.access_token)
       save(KEYS.checkoutKey, null)
       cart.clear()
-      navigate(`/o/${res.order.id}`, { replace: true })
+      // Stripe: pay on the next page. Dev provider: the status page has a simulate button.
+      const next = res.payment.provider === 'stripe' ? `/o/${res.order.id}/pay` : `/o/${res.order.id}`
+      navigate(next, { replace: true })
     } catch (err) {
       setSubmitting(false)
       handleError(err)
@@ -123,6 +125,10 @@ export default function Checkout() {
         break
       case 'network_error':
         setError(t('common.network_error'))
+        break
+      case 'payment_unavailable':
+        // The order exists; tapping Pay again reuses it (same Idempotency-Key).
+        setError(t('pay.load_error'))
         break
       default:
         setError(t('common.generic_error'))

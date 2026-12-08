@@ -88,7 +88,9 @@ export default function Board() {
   const act = async (order, status, cancelReason) => {
     setBusyFor(order.id, true)
     try {
-      upsert(await staffApi.setStatus(token, order.id, status, order.status, cancelReason))
+      const updated = await staffApi.setStatus(token, order.id, status, order.status, cancelReason)
+      upsert(updated)
+      if (updated.refund_status === 'failed') showToast(t('staff.err.refund_failed', { code: order.code }), 'error')
     } catch (err) {
       handleError(err, order)
     } finally {
