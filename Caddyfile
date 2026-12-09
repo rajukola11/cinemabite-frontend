@@ -1,0 +1,43 @@
+# {$DOMAIN} comes from docker-compose. Caddy gets and renews the HTTPS certificate itself;
+# ports 80 and 443 must be open and the domain's DNS must point at this server.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API, Stripe webhook and live updates. Caddy streams text/event-stream responses
+	# immediately, so the order pages and the staff board stay live.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /health {
+		reverse_proxy api:8000
+	}
+
+	# The React app. Unknown paths (/menu, /staff/manage/menu …) get index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+
+		# Built files have a content hash in their name: cache forever.
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		# Everything else (index.html): always check for a new version after a deploy.
+		@other not path /assets/*
+		header @other Cache-Control "no-cache"
+
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Report-only first: the browser console lists anything this policy would block,
+		# without breaking the site. Once a live Stripe payment shows no violations,
+		# rename the header to Content-Security-Policy to enforce it.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://js.stripe.com; frame-src https://js.stripe.com https://hooks.stripe.com; connect-src 'self' https://api.stripe.com https://m.stripe.network; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+}

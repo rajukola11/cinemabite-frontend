@@ -30,7 +30,9 @@ run the seed again.
 **On your phone (same Wi-Fi):** `npm run dev` prints a Network URL such as `http://192.168.1.20:5173`. Open
 `/s/demo-s2-B12` on it.
 
-**Production build:** set `VITE_API_URL` (see `.env.example`), then `npm run build`. The output goes to `dist/`.
+**Production:** the `Dockerfile` builds the app and serves it with Caddy, which also provides automatic HTTPS, security
+headers, and forwards `/api` to the backend on the same domain, so `VITE_API_URL` isn't needed. It's started by the
+backend repo's `deploy/docker-compose.prod.yml`; see the backend's `DEPLOY.md`. The two repos must sit side by side.
 
 ## Routes
 
@@ -108,6 +110,11 @@ All visible text goes through `t('key')`. Guest texts are in `src/lib/i18n.jsx`,
 `src/staff/strings.js`, and manager texts in `src/staff/manage/strings.js`. Add every key in both `de` and `en`.
 
 ## Known limits
+
+- **No Impressum or privacy policy (Datenschutzerklärung) pages yet.** Both are legally required in Germany before
+  real guests use the app.
+- **Content-Security-Policy is report-only** in the `Caddyfile` until a live Stripe payment has been checked for
+  violations; then switch it to enforcing.
 
 - **Payment testing:** with the backend's dev provider, "Simulate payment (dev)" appears in `npm run dev` instead of
   Stripe. Setting up Stripe test mode is described in the backend README.
